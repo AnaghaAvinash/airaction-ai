@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AirAction AI — Urban Air Quality Intelligence &amp; Intervention Platform</title>
+<meta name="description" content="Predict pollution, identify probable causes and deploy the right intervention before citizens are exposed.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#viewRoot">Skip to main content</a>
+
+<!-- ====================================================================== -->
+<!-- Boot screen: the forecasting model is genuinely trained in the browser  -->
+<!-- ====================================================================== -->
+<div class="boot" id="bootScreen" role="status" aria-live="polite">
+  <div class="boot-brand">
+    <div class="brand-mark" aria-hidden="true">AA</div>
+    <div>
+      <div class="boot-title">AirAction AI</div>
+      <div class="boot-sub">Urban Air Quality Intelligence &amp; Intervention Platform</div>
+    </div>
+  </div>
+  <div class="boot-bar"><i id="bootBar"></i></div>
+  <div class="boot-log" id="bootLog"></div>
+  <div class="boot-sub" style="font-size:11px">Training the ward forecasting model in your browser — no server, no network.</div>
+</div>
+
+<!-- ====================================================================== -->
+<!-- Header                                                                  -->
+<!-- ====================================================================== -->
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">AA</div>
+    <div class="brand-text">
+      <div class="brand-name">AirAction AI</div>
+      <div class="brand-sub">Command Centre</div>
+    </div>
+  </div>
+
+  <div class="header-selects">
+    <label class="field">
+      <span>City</span>
+      <select id="citySelect" aria-label="Select city">
+        <option value="blr">Bengaluru · KSPCB / BBMP</option>
+        <option value="del" disabled>Delhi NCR (not loaded in prototype)</option>
+        <option value="pun" disabled>Pune (not loaded in prototype)</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>Regional language</span>
+      <select id="langSelect" aria-label="Select regional advisory language">
+        <option value="kn">Kannada · ಕನ್ನಡ</option>
+        <option value="ta">Tamil · தமிழ்</option>
+        <option value="mr">Marathi · मराठी</option>
+        <option value="bn">Bengali · বাংলা</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="header-spacer"></div>
+
+  <div class="header-right">
+    <span class="chip chip-sim" title="All feeds in this prototype are seeded simulations, not live data">
+      <span class="dot" aria-hidden="true"></span> SIMULATED DATA
+    </span>
+    <button class="btn btn-primary" id="btnDemo" title="Run the full end-to-end demonstration (about 3 minutes)">
+      ▶ Evening Pollution Surge
+    </button>
+    <div class="clock">
+      <strong id="clockTime">—</strong>
+      <span id="clockDate">—</span>
+    </div>
+  </div>
+</header>
+
+<!-- ====================================================================== -->
+<!-- Navigation                                                              -->
+<!-- ====================================================================== -->
+<nav class="app-nav" role="tablist" aria-label="Main sections">
+  <button class="nav-tab" role="tab" data-view="command"      aria-selected="true"><span class="tab-icon">◉</span> Command Centre</button>
+  <button class="nav-tab" role="tab" data-view="attribution"  aria-selected="false"><span class="tab-icon">◈</span> Attribution &amp; Dispersion</button>
+  <button class="nav-tab" role="tab" data-view="forecast"     aria-selected="false"><span class="tab-icon">◗</span> Forecast</button>
+  <button class="nav-tab" role="tab" data-view="agents"       aria-selected="false"><span class="tab-icon">◆</span> Agents</button>
+  <button class="nav-tab" role="tab" data-view="enforcement"  aria-selected="false"><span class="tab-icon">⚑</span> Mission Control <span class="tab-badge" id="missionBadge">0</span></button>
+  <button class="nav-tab" role="tab" data-view="optimiser"    aria-selected="false"><span class="tab-icon">⚖</span> Intervention Optimiser</button>
+  <button class="nav-tab" role="tab" data-view="comms"        aria-selected="false"><span class="tab-icon">◑</span> Citizen Advisories</button>
+  <button class="nav-tab" role="tab" data-view="metrics"      aria-selected="false"><span class="tab-icon">▤</span> Model Performance</button>
+  <button class="nav-tab" role="tab" data-view="audit"        aria-selected="false"><span class="tab-icon">☰</span> Audit &amp; Data</button>
+  <button class="nav-tab" role="tab" data-view="architecture" aria-selected="false"><span class="tab-icon">⬚</span> Architecture</button>
+</nav>
+
+<!-- ====================================================================== -->
+<!-- Views                                                                   -->
+<!-- ====================================================================== -->
+<main class="app-main" id="viewRoot">
+
+  <!-- ---------------- Command Centre ---------------- -->
+  <section class="view active" id="view-command" role="tabpanel" aria-label="Command Centre">
+    <div class="cc-layout">
+
+      <!-- Left rail -->
+      <aside class="cc-left" aria-label="City summary and alerts">
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Live city AQI</span>
+            <span class="spacer"></span>
+            <span class="chip chip-live"><span class="dot dot-pulse" aria-hidden="true"></span>LIVE</span>
+          </div>
+          <div class="panel-body" id="citySummary"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">High-risk ward alerts</span>
+            <span class="spacer"></span>
+            <span class="chip chip-forecast">+6 h</span>
+          </div>
+          <div class="panel-body" id="wardAlerts"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Population exposure</span></div>
+          <div class="panel-body" id="exposureSummary"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><span class="panel-title">Data feed status</span></div>
+          <div class="panel-body" id="feedStatus"></div>
+        </div>
+      </aside>
+
+      <!-- Centre: map -->
+      <div class="cc-centre">
+        <div class="map-toolbar" id="layerControls" role="group" aria-label="Map layer controls"></div>
+        <div class="map-wrap" id="mapWrap">
+          <svg id="cityMap" role="img" aria-label="Interactive city ward map showing air quality"></svg>
+          <div class="map-legend" id="mapLegend"></div>
+          <div class="map-tooltip" id="mapTooltip" role="tooltip"></div>
+        </div>
+        <div class="time-slider">
+          <div class="ts-head">
+            <span class="panel-title">Forecast timeline</span>
+            <span class="chip" id="timeChip">Now</span>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn btn-sm btn-ghost" id="btnPlayTime" aria-label="Play forecast timeline">▶ Play</button>
+          </div>
+          <div class="ts-marks" id="timeMarks" role="group" aria-label="Forecast horizon selector"></div>
+        </div>
+      </div>
+
+      <!-- Right rail: ward intelligence -->
+      <aside class="cc-right" id="wardPanel" aria-label="Ward intelligence panel" aria-live="polite"></aside>
+    </div>
+
+    <!-- Demo runner overlay -->
+    <div class="demo-overlay" id="demoOverlay">
+      <div class="demo-panel" role="dialog" aria-label="Evening Pollution Surge demonstration" aria-modal="false">
+        <div class="demo-head">
+          <span class="chip chip-sev"><span class="dot dot-pulse" aria-hidden="true"></span>SCENARIO</span>
+          <strong style="flex:1;font-size:13px">Evening Pollution Surge</strong>
+          <button class="btn btn-sm btn-ghost" id="demoClose" aria-label="Close demonstration">✕</button>
+        </div>
+        <div class="demo-body" id="demoBody"></div>
+        <div class="demo-foot">
+          <button class="btn btn-sm" id="demoPrev">← Back</button>
+          <div class="demo-progress"><i id="demoProgress"></i></div>
+          <span class="mono util" id="demoCount">1 / 10</span>
+          <button class="btn btn-sm btn-primary" id="demoNext">Next →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------------- Attribution & Dispersion ---------------- -->
+  <section class="view" id="view-attribution" role="tabpanel" aria-label="Attribution and Dispersion">
+    <div class="view-pad" id="attributionRoot"></div>
+  </section>
+
+  <!-- ---------------- Forecast ---------------- -->
+  <section class="view" id="view-forecast" role="tabpanel" aria-label="Forecast">
+    <div class="view-pad" id="forecastRoot"></div>
+  </section>
+
+  <!-- ---------------- Agents ---------------- -->
+  <section class="view" id="view-agents" role="tabpanel" aria-label="Multi-agent system">
+    <div class="view-pad" id="agentsRoot"></div>
+  </section>
+
+  <!-- ---------------- Mission Control ---------------- -->
+  <section class="view" id="view-enforcement" role="tabpanel" aria-label="Mission Control">
+    <div class="view-pad" id="enforcementRoot"></div>
+  </section>
+
+  <!-- ---------------- Intervention Optimiser ---------------- -->
+  <section class="view" id="view-optimiser" role="tabpanel" aria-label="Intervention Optimiser">
+    <div class="view-pad" id="optimiserRoot"></div>
+  </section>
+
+  <!-- ---------------- Citizen Advisories ---------------- -->
+  <section class="view" id="view-comms" role="tabpanel" aria-label="Citizen Advisories">
+    <div class="view-pad" id="commsRoot"></div>
+  </section>
+
+  <!-- ---------------- Model Performance ---------------- -->
+  <section class="view" id="view-metrics" role="tabpanel" aria-label="Model Performance">
+    <div class="view-pad" id="metricsRoot"></div>
+  </section>
+
+  <!-- ---------------- Audit & Data ---------------- -->
+  <section class="view" id="view-audit" role="tabpanel" aria-label="Audit and Data provenance">
+    <div class="view-pad" id="auditRoot"></div>
+  </section>
+
+  <!-- ---------------- Architecture ---------------- -->
+  <section class="view" id="view-architecture" role="tabpanel" aria-label="Architecture">
+    <div class="view-pad" id="architectureRoot"></div>
+  </section>
+
+</main>
+
+<!-- Load order matters: each layer builds on the one above it. -->
+<script src="js/core.js"></script>
+<script src="js/data.js"></script>
+<script src="js/models.js"></script>
+<script src="js/comms.js"></script>
+<script src="js/agents.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
